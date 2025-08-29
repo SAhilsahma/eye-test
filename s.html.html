@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Eye Power Test (Fun Version)</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; background: #f5f5f5; padding: 30px; }
+    .letter { font-weight: bold; margin: 20px 0; }
+    button { padding: 10px 20px; margin: 10px; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <h1>Eye Power Test</h1>
+  <p>Stand 2 meters away from your screen. Read the letters aloud, then click if you could read them clearly.</p>
+  <div id="testArea"></div>
+  <div id="controls"></div>
+  <h2 id="result"></h2>
+
+  <script>
+    const letters = "CDEFGHLOPQRSTUVZ";
+    const fontSizes = [72, 60, 48, 36, 24, 18, 14, 12]; // Levels
+    let currentLevel = 0;
+
+    const testArea = document.getElementById('testArea');
+    const controls = document.getElementById('controls');
+    const result = document.getElementById('result');
+
+    function showLevel() {
+      testArea.innerHTML = '';
+      const line = document.createElement('div');
+      line.className = 'letter';
+      line.style.fontSize = fontSizes[currentLevel] + 'px';
+      line.textContent = Array.from({length: 5}, () => 
+        letters[Math.floor(Math.random() * letters.length)]
+      ).join(' ');
+      testArea.appendChild(line);
+
+      controls.innerHTML = `
+        <button onclick="nextLevel(true)">I could read it</button>
+        <button onclick="nextLevel(false)">I could NOT read it</button>
+      `;
+    }
+
+    function nextLevel(canRead) {
+      if (!canRead || currentLevel === fontSizes.length - 1) {
+        endTest(currentLevel);
+      } else {
+        currentLevel++;
+        showLevel();
+      }
+    }
+
+    function endTest(levelReached) {
+      testArea.innerHTML = '';
+      controls.innerHTML = '';
+      let powerEstimate;
+      if (levelReached >= 6) powerEstimate = "0.00 to -0.50 D (Normal)";
+      else if (levelReached >= 4) powerEstimate = "-0.75 to -1.50 D (Mild)";
+      else if (levelReached >= 2) powerEstimate = "-1.75 to -3.00 D (Moderate)";
+      else powerEstimate = "Worse than -3.00 D (High)";
+
+      result.textContent = `Estimated Eye Power: ${powerEstimate}`;
+    }
+
+    showLevel();
+  </script>
+</body>
+</html>
